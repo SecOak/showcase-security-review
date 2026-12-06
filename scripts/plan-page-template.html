@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Review Plan</title>
+<style>
+:root{
+  --blue:#1f2937; --bold:#2563eb; --green:#93c5fd; --red:#b91c1c; --taupe:#6b7280; --stone:#9ca3af;
+  --bg:#f9fafb; --card:#ffffff; --line:#e5e7eb; --muted:#6b7280;
+  --ok:#2a7751; --okbg:#e8f3ed; --warnbg:#f4f1e8; --secondbg:#eff6ff; --leadbg:#e5e7eb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--blue);font:16px/1.5 -apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+header{background:var(--blue);color:#fff;padding:36px 24px 30px}
+header .in, main{max-width:1180px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:32px;font-weight:800;letter-spacing:-.01em}
+header p{margin:0;color:#d1d5db}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .in{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;gap:22px;overflow-x:auto}
+nav a{color:var(--blue);text-decoration:none;font-size:14px;font-weight:600;padding:12px 0;white-space:nowrap;border-bottom:3px solid transparent}
+nav a:hover{border-bottom-color:var(--bold)}
+main{padding:8px 24px 80px}
+section{margin-top:44px}
+h2{font-size:24px;font-weight:800;margin:0 0 4px}
+h2+p.lead{margin:0 0 18px;color:var(--muted)}
+h3{font-size:16px;font-weight:700;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}}
+.stat .n{font-size:38px;font-weight:800;line-height:1.1}
+.stat .l{font-size:13px;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.t-lead{background:var(--blue);color:#fff} .t-second{background:var(--secondbg);color:var(--blue);border:1.5px solid var(--bold)}
+.t-ok{background:var(--okbg);color:var(--ok)} .t-wait{background:var(--warnbg);color:#5c5338} .t-draft{background:#eef1f3;color:var(--blue)}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;row-gap:12px}
+.step{background:#fff;border:1.5px solid var(--blue);border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;min-width:120px;max-width:210px;display:flex;flex-direction:column;justify-content:center}
+.step small{font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.step.dark{background:var(--blue);color:#fff}.step.dark small{color:#d1d5db}
+.step.teal{border-color:var(--bold);background:var(--secondbg)}
+.step.red{border-color:var(--red);border-style:dashed}
+.arrow{align-self:center;padding:0 8px;color:var(--bold);font-size:22px;font-weight:700}
+/* who has what */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.col{border-radius:12px;padding:16px}
+.col.lead{background:var(--leadbg)} .col.second{background:var(--secondbg)}
+.col h3{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;font-weight:800;margin-bottom:12px}
+.col h3 span{font-size:13px;font-weight:600;color:var(--muted)}
+.area{background:#fff;border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.col.second .area{border-left-color:var(--bold)}
+.area .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.area .nm{font-weight:700;font-size:15px}
+.area .nm b{display:inline-block;min-width:34px;color:var(--muted);font-weight:700}
+.area .ses{font-size:13px;font-weight:700;white-space:nowrap}
+.area dl{margin:8px 0 0;display:grid;grid-template-columns:86px 1fr;gap:2px 8px;font-size:13px}
+.area dt{color:var(--taupe);font-size:12px} .area dd{margin:0}
+.area .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;font-weight:700;height:34px;padding:0 14px;border-radius:6px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+button:hover{background:var(--bold);border-color:var(--bold);color:#fff}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+button.primary{background:var(--blue);color:#fff}
+.empty{font-size:14px;color:var(--muted);padding:12px}
+/* charts */
+.split{display:flex;gap:2px;height:30px;margin:8px 0 6px}
+.split div{height:100%;border-radius:4px;min-width:2px;transition:flex-basis .25s}
+.fill-lead{background:var(--blue)} .fill-second{background:var(--bold)}
+.legend{display:flex;gap:18px;font-size:13px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;grid-template-columns:minmax(150px,300px) 1fr 54px;gap:6px 10px;align-items:center;font-size:13px}
+.bars .lab{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .trk{height:16px;position:relative}
+.bars .bar{height:100%;border-radius:0 4px 4px 0;min-width:2px;cursor:default}
+.bars .val{font-weight:700;font-variant-numeric:tabular-nums}
+.bars .sep{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--taupe);margin-top:8px;text-transform:none}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(31,41,55,.18);border-radius:6px;padding:8px 10px;font-size:13px;display:none;z-index:9;max-width:280px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--taupe);font-weight:700}
+ul.tasks{margin:0;padding-left:20px} ul.tasks li{margin-bottom:6px}
+textarea{width:100%;height:150px;font:13px/1.4 Consolas,monospace;border:1px solid #d5dadd;border-radius:6px;padding:10px;margin-top:10px;display:none;color:var(--blue)}
+/* full plan */
+#plan details{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+#plan summary{cursor:pointer;font-weight:700;padding:12px 16px;font-size:16px}
+#plan details>div{padding:0 18px 14px;font-size:15px;overflow-x:auto}
+#plan h3{margin-top:18px;font-size:16px;color:var(--blue);border-bottom:2px solid var(--green);padding-bottom:3px}
+#plan code{background:#eef1f3;padding:1px 5px;border-radius:4px;font-size:13px}
+#plan pre{background:#eef1f3;padding:12px;border-radius:6px;overflow-x:auto}
+#plan pre code{background:none;padding:0}
+#plan blockquote{margin:0 0 10px;padding:6px 14px;border-left:4px solid var(--green);color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Security Review Plan</h1>
+  <p>Environment-wide review · <!--WHO--> · built <!--BUILT--></p>
+</div></header>
+<nav><div class="in">
+  <a href="#glance">At a glance</a><a href="#who">Who has what</a><a href="#how">How it runs</a>
+  <a href="#fixes">How fixes happen</a><a href="#order">Order and effort</a><a href="#stage0">Stage 0</a><a href="#full">Full plan</a>
+</div></nav>
+<main>
+
+<section id="glance">
+  <h2>At a glance</h2><p class="lead">Read-only review of the whole environment, ending in ranked fixes and alerting that fit the licences already owned.</p>
+  <div class="grid g4">
+    <div class="card stat"><div class="n">14</div><div class="l">areas, each with a benchmark pass and an attack-path pass</div></div>
+    <div class="card stat"><div class="n">about 40</div><div class="l">working sessions, no deadline</div></div>
+    <div class="card stat"><div class="n">4</div><div class="l">threat drivers: faster flaw exploitation, account takeover, ransomware and extortion, vendor compromise</div></div>
+    <div class="card stat"><div class="n">11</div><div class="l">targets the attack paths end at, from business data to the findings register itself</div></div>
+  </div>
+</section>
+
+<section id="who">
+  <h2>Who has what</h2>
+  <!--L--><p class="lead">Move an area between the columns to try a different split. Nothing changes in the plan until you change it there; use "Copy my choices" to carry the result back.</p><!--/L--><!--S--><p class="lead">The split set by the lead reviewer. Your pieces are in the right-hand column. One owner per piece, so only that person's sessions write its findings.</p><!--/S-->
+  <div class="card" style="margin-bottom:16px">
+    <h3>Share of the session work</h3>
+    <div class="split" id="split"><div class="fill-lead"></div><div class="fill-second"></div></div>
+    <div class="legend"><span><i class="fill-lead"></i><b id="leadTotal"></b></span><span><i class="fill-second"></i><b id="secondTotal"></b></span></div>
+    <p style="font-size:13px;color:var(--muted);margin:10px 0 0">Session counts come from the plan. Where an area is shown in two parts (area 2), each half is an even-split estimate. The site walk-through is done on site and has no session count.</p>
+  </div>
+  <div class="cols">
+    <div class="col lead"><h3>Lead reviewer <span id="leadCount"></span></h3><div id="leadColumn"></div></div>
+    <div class="col second"><h3>Second reviewer <span id="secondCount"></span></h3><div id="secondColumn"></div></div>
+  </div>
+  <!--L--><div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="primary" id="copy">Copy my choices</button><button id="reset">Reset to the plan's split</button>
+  </div>
+  <textarea id="out" readonly></textarea><!--/L-->
+</section>
+
+<section id="how">
+  <h2>How it runs</h2><p class="lead">Five stages, and the same loop inside every area.</p>
+  <div class="card" style="margin-bottom:16px"><h3>Stages</h3>
+    <div class="flow">
+      <div class="step dark">0 · Foundation<small>Inventory, findings register, tools, access</small></div><div class="arrow">→</div>
+      <div class="step">1 · Unassessed areas<small>Full check lists</small></div><div class="arrow">→</div>
+      <div class="step">2 · Re-baseline<small>Changes and misses since an earlier assessment, where one exists</small></div><div class="arrow">→</div>
+      <div class="step">3 · Attack paths<small>Chain findings across areas</small></div><div class="arrow">→</div>
+      <div class="step dark">4 · Outputs<small>Register, roadmap, active-test list, leadership summary</small></div>
+    </div>
+  </div>
+  <div class="card"><h3>The loop inside each area</h3>
+    <div class="flow">
+      <div class="step">Read<small>Read-only checks</small></div><div class="arrow">→</div>
+      <div class="step">Record findings<small>Checked against the settled list</small></div><div class="arrow">→</div>
+      <div class="step">Tag<small>Target, driver, benchmark</small></div><div class="arrow">→</div>
+      <div class="step">Suggest fixes and alerts<small>By licence tier, with user impact</small></div><div class="arrow">→</div>
+      <div class="step">Status roll-up<small>Names who ran it</small></div><div class="arrow">→</div>
+      <div class="step teal">Weekly meeting<small>Both reviewers review from the master page</small></div><div class="arrow">→</div>
+      <div class="step teal">Both sign off<small>Fixes that go ahead</small></div><div class="arrow">→</div>
+      <div class="step">Extract for the application builder<small>Only if a finding is theirs</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="fixes">
+  <h2>How fixes happen</h2><p class="lead">Fixes can go ahead after each area, once both reviewers have signed off. Rollback is prepared first, sized by blast radius.</p>
+  <div class="card" style="margin-bottom:16px">
+    <div class="flow">
+      <div class="step">Finding<small>With evidence</small></div><div class="arrow">→</div>
+      <div class="step">Suggested fix<small>User impact and rollout steps</small></div><div class="arrow">→</div>
+      <div class="step">Rating and tier suggested<small>The session suggests Critical to Low and small, medium or large; a reviewer sets them</small></div><div class="arrow">→</div>
+      <div class="step teal">Weekly meeting<small>Both sign off; higher tier wins a disagreement</small></div><div class="arrow">→</div>
+      <div class="step">Rollback prepared<small>To the depth the tier requires</small></div><div class="arrow">→</div>
+      <div class="step dark">The finding's owner makes the change<small>Audit mode, pilot group, then everyone</small></div><div class="arrow">→</div>
+      <div class="step">Verified<small>Finding marked fixed</small></div>
+    </div>
+    <div class="flow" style="margin-top:14px">
+      <div class="step red">Critical finding<small>Does not wait for the meeting</small></div><div class="arrow">→</div>
+      <div class="step red">Goes to both the same day<small>Whoever finds it tells the other, with its rollback plan</small></div><div class="arrow">→</div><div class="step red">Both sign off that day<small>Not held for the weekly meeting</small></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Rollback by blast radius</h3>
+    <table><tr><th>Tier</th><th>What it covers</th><th>What must exist before the fix</th></tr>
+      <tr><td><b>Small</b></td><td>One setting, one device or a handful of users; undone by setting it back</td><td>A one-line note of the value before and how to undo it</td></tr>
+      <tr><td><b>Medium</b></td><td>Many users or a shared service; the way back is known</td><td>Saved before-state snapshot, written rollback steps, pilot group first</td></tr>
+      <tr><td><b>Large</b></td><td>Sign-in, network, production data, or anything that could lock people out or stop business operations</td><td>Written rollback tested where it can be, a named window, both reviewers on hand, a stated stop condition</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="order">
+  <h2>Order and effort</h2><p class="lead">Areas in the order they run, with the sessions each is expected to take. Bar colour shows the owner.</p>
+  <div class="card">
+    <div class="legend" style="margin-bottom:12px"><span><i class="fill-lead"></i>Lead reviewer</span><span><i class="fill-second"></i>Second reviewer</span></div>
+    <div class="bars" id="bars"></div>
+  </div>
+</section>
+
+<section id="stage0">
+  <h2>Stage 0: foundation</h2><p class="lead">Detection (area 3) can start once steps 2, 3 and 7 are done; the other steps gate only the areas that use them.</p>
+  <div class="grid g2">
+    <div class="card"><h3>The eleven steps</h3>
+      <table id="s0"></table>
+    </div>
+    <!--L--><div class="card"><h3>Starter tasks: lead reviewer</h3>
+      <ul class="tasks">
+        <li><b>Confirm the repository grants</b> (step 2): who can read the restricted repository, and nobody else.</li>
+        <li><b>Read the settled list</b> (step 3).</li>
+        <li><b>Activate the reader roles</b> (step 7), per session.</li>
+        <li>Fill in the unknown owners in the owner map (step 5).</li>
+        <li>Answer the open inventory questions (step 6).</li>
+        <li>Install the tools (step 8).</li>
+        <li>Send the questionnaires and share the plan with the people it names (step 10).</li>
+      </ul>
+      <p style="font-size:13px;color:var(--muted);margin:14px 0 0">These starter tasks are examples, written by hand in <code>scripts\plan-page-template.html</code>. Edit them to match where you are.</p>
+    </div><!--/L--><!--S--><div class="card"><h3>Starter tasks: second reviewer</h3>
+      <ul class="tasks">
+        <li><b>Get a working copy of the restricted repository</b>, using the access the lead reviewer grants. Work in your own copy and share changes through the same restricted repository.</li>
+        <li><b>Read the settled list</b> (<code>settled.md</code>) before your first area. Nothing on it is raised again.</li>
+        <li><b>Network management read route (step 9), if you own it:</b> create the read-only credential. Run the single refused-change test only after the lead reviewer approves it. Export inbound forwarding rules, intrusion prevention settings and the administrator list from the management interface.</li>
+        <li><b>Pull before you read.</b> These pages are files in your working copy, so they show the state of your last update. Update at the start of every session, then reopen the page.</li>
+        <li><b>Reader roles:</b> activate them on your administrator account for each session of your areas.</li>
+        <li><b>Your order:</b> your Stage 1 areas in running order, then your Stage 2 areas. The site walk-through fits around existing visits.</li>
+        <li><b>Areas you watch:</b> follow their findings and join their review; the owner runs them and writes their findings, and watching needs no extra access.</li>
+      </ul>
+      <h3 style="margin-top:18px">Rules that bind both reviewers</h3>
+      <ul class="tasks">
+        <li>Read-only throughout. Nothing is changed during the review.</li>
+        <li>Each finished area is reviewed together at the weekly meeting. A fix goes ahead only after both have signed off, with its rollback prepared first. Each reviewer carries out the fixes for their own findings.</li>
+        <li>A Critical finding goes to the other person the same day.</li>
+      </ul>
+    </div><!--/S-->
+  </div>
+</section>
+
+<section id="full">
+  <h2>Full plan</h2><p class="lead">The complete plan text, section by section. Select a heading to open it.</p>
+  <div id="plan"><!--PLAN--></div>
+</section>
+</main>
+<div id="tip"></div>
+
+<script>
+/**
+ * Plan page script: draws the split of areas between the two reviewers (columns, totals and the share-of-work bar),
+ * the order-and-effort bars and the Stage 0 table, and folds the full plan text into collapsible sections.
+ * Runs in the browser with no network access. The lead copy lets areas be moved and remembers the choice in
+ * local storage; the second reviewer's copy is read-only. The area rows below are written by hand: edit them to match your split.
+ */
+// One row per area or half-area: id, name, stage (1 or 2), sessions, owner, optional watcher, what it reads and the access it needs.
+var AREAS=[
+ {id:'3',n:'Detection, logging and alerting',st:1,s:3,o:'Lead',reads:'Cloud platform, identity and endpoint detection logs',acc:'Reader roles on the administrator account',note:'Shows what is and is not seen. Runs first because every later area depends on it.'},
+ {id:'1',n:'Network and internet exposure',st:1,s:3,o:'Second',reads:'Network management for every site, cloud network settings, public DNS, outside-in scan',acc:'Read-only credential on the network management platform, and reader roles on the administrator account',note:'Segmentation, Wi-Fi, inbound forwarding rules, intrusion prevention, management administrators, firmware, the internet edge, DNS, tunnels, cloud filtering, the scan of your own public addresses and the registrar account.'},
+ {id:'2a',n:'Active Directory: directory, tiering, legacy protocols',st:1,s:2,est:1,o:'Lead',reads:'The on-premises directory',acc:'Standard domain account for the analysis tool and directory-read.ps1; administrator account on the domain controller for directory-policy-reads.ps1',note:'Maps the routes to control of the domain.'},
+ {id:'2b',n:'On-premises servers',st:1,s:2,est:1,o:'Second',reads:'Server operating systems',acc:'Administrator account on the servers',note:'Patch level and speed, local administrators, unsupported hosts, payment machines.'},
+ {id:'4',n:'Backup, recovery and incident readiness',st:1,s:2,o:'Lead',w:'Second',reads:'Backup vaults and consoles, insurance documents',acc:'Reader roles and backup console sign-in',note:'Insurance and contract documents are confidential.'},
+ {id:'5',n:'Vendors and supply chain',st:1,s:2,o:'Second',reads:'Guest accounts and applications, contracts',acc:'Reader roles on the administrator account',note:'Guest lists are personal data and contracts are confidential.'},
+ {id:'8',n:'People',st:1,s:1,o:'Second',reads:'Training and phishing records, questionnaire answers',acc:'Reader roles on the administrator account',note:'Holds results about named people.'},
+ {id:'11',n:'Azure platform',st:1,s:1.5,o:'Lead',reads:'Azure subscriptions',acc:'Reader roles',note:'Subscriptions, role assignments, public endpoints, platform services.'},
+ {id:'10',n:'Identity and privileged access',st:1,s:2.5,o:'Lead',reads:'Entra',acc:'Reader roles',note:'Emergency accounts, reset paths, consent grants. Plan says 2 to 3 sessions.'},
+ {id:'6',n:'Email and collaboration',st:1,s:3.5,o:'Second',reads:'Exchange, SharePoint, Teams, Power Platform',acc:'Reader roles on the administrator account',note:'Low-code platform findings go to the builder’s extract. Plan says 3 to 4 sessions.'},
+ {id:'7',n:'Data and databases',st:1,s:4.5,o:'Lead',reads:'Production SQL, Key Vaults, storage, shares',acc:'Reader roles and a SQL read login',note:'Production reads run outside business hours. Includes the secret scan. Plan says 4 to 5 sessions.'},
+ {id:'12',n:'Endpoints',st:1,s:2.5,o:'Lead',reads:'Intune, Defender, physical devices, the golden image where virtual desktops are used',acc:'Reader roles',note:'Includes any shared host where coding agents run, and the patch speed checks.'},
+ {id:'9',n:'Applications and the build and deploy chain',st:1,s:8,o:'Lead',reads:'Source code, Azure DevOps, GitHub',acc:'Repository access',note:'The largest area. Static code review only. Plan says 7 to 9 sessions.'},
+ {id:'13',n:'Artificial intelligence tooling',st:1,s:2.5,o:'Second',reads:'Any host where coding agents run, if one exists; transcripts; connectors',acc:'Reads on that host, if one exists, and reader roles',note:'Where such a host exists, covers every user’s folders on it. Plan says 2 to 3 sessions.'},
+ {id:'14',n:'Physical and site walk-through',st:1,s:0,site:1,o:'Second',reads:'Every site, in person',acc:'None',note:'One reviewer leads and the other joins where visits overlap.'}
+];
+var RO=false/*RO*/, KEY='secreview-split-v1', owner={};
+/** Starts each area with the plan's owner, then applies any saved choice, accepting only the two known owner names (lead copy only). */
+function load(){AREAS.forEach(function(a){owner[a.id]=a.o});if(RO)return;try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');AREAS.forEach(function(a){if(s[a.id]==='Lead'||s[a.id]==='Second')owner[a.id]=s[a.id]})}catch(e){}}
+/** Remembers the current owners in local storage; failures are ignored because the page works without it. */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(owner))}catch(e){}}
+/** Formats a session count with at most one decimal place. */
+function fmt(x){return (Math.round(x*10)/10).toString()}
+/** Escapes text for safe use inside markup, because the chart tooltip is assigned as HTML. */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/** Describes an area's effort as text: on site, or a session count marked as an estimate where it is one. */
+function ses(a){return a.site?'On site':fmt(a.s)+(a.s===1?' session':' sessions')+(a.est?' (estimate)':'')}
+/** Builds the card for one area: name, effort, what it reads, access, note and the move button (lead copy only). */
+function card(a){
+  var who=owner[a.id], other=who==='Lead'?'Second':'Lead';
+  var d=document.createElement('div');d.className='area';
+  d.innerHTML='<div class="top"><div class="nm"><b>'+a.id+'</b>'+a.n+'</div><div class="ses">'+ses(a)+'</div></div>'+
+   '<dl><dt>Reads</dt><dd>'+a.reads+'</dd><dt>Access</dt><dd>'+a.acc+'</dd><dt>Note</dt><dd>'+a.note+'</dd></dl>'+
+   '<div class="foot"><span>'+(a.w?'<span class="tag t-second">'+a.w+' watches</span>':'')+(who!==a.o?'<span class="tag t-draft">Moved from the plan</span>':'')+'</span>'+
+   (RO?'':'<button data-id="'+a.id+'">'+(who==='Lead'?'Give to second →':'← Give to lead')+'</button>')+'</div>';
+  return d;
+}
+/** Redraws both columns, the share-of-work bar and the totals, then the order-and-effort bars. */
+function render(){
+  var leadColumn=document.getElementById('leadColumn'),secondColumn=document.getElementById('secondColumn');leadColumn.innerHTML='';secondColumn.innerHTML='';
+  // Deal each area into its owner's column, adding up sessions and counting pieces per reviewer.
+  var leadSessions=0,secondSessions=0,leadPieces=0,secondPieces=0;
+  AREAS.forEach(function(a){if(owner[a.id]==='Lead'){leadColumn.appendChild(card(a));leadSessions+=a.s;leadPieces++}else{secondColumn.appendChild(card(a));secondSessions+=a.s;secondPieces++}});
+  if(!leadPieces)leadColumn.innerHTML='<div class="empty">Nothing assigned.</div>';
+  if(!secondPieces)secondColumn.innerHTML='<div class="empty">Nothing assigned.</div>';
+  // Size the share-of-work bar; a reviewer with no sessions has their segment hidden.
+  var t=leadSessions+secondSessions||1,sp=document.getElementById('split').children;
+  sp[0].style.flex='0 0 '+(leadSessions/t*100)+'%';sp[1].style.flex='1 1 0';sp[0].style.display=leadSessions?'':'none';sp[1].style.display=secondSessions?'':'none';
+  document.getElementById('leadTotal').textContent='Lead: '+fmt(leadSessions)+' sessions ('+Math.round(leadSessions/t*100)+'%)';
+  document.getElementById('secondTotal').textContent='Second: '+fmt(secondSessions)+' sessions ('+Math.round(secondSessions/t*100)+'%)';
+  document.getElementById('leadCount').textContent=leadPieces+' pieces';document.getElementById('secondCount').textContent=secondPieces+' pieces';
+  bars();
+}
+/** Draws the order-and-effort bars, with a stage separator whenever the stage changes. */
+function bars(){
+  var b=document.getElementById('bars');b.innerHTML='';var max=8,last=0;
+  AREAS.filter(function(a){return !a.site}).forEach(function(a){
+    // A stage separator is added only when the stage changes, so a Stage 2 heading appears only if some area is in Stage 2.
+    if(a.st!==last){last=a.st;var s=document.createElement('div');s.className='sep';s.textContent=a.st===1?'Stage 1: areas not assessed as a whole before':'Stage 2: changes and misses since an earlier assessment';b.appendChild(s)}
+    var l=document.createElement('div');l.className='lab';l.textContent=a.id+' · '+a.n;l.title=a.n;
+    var t=document.createElement('div');t.className='trk';
+    var f=document.createElement('div');f.className='bar '+(owner[a.id]==='Lead'?'fill-lead':'fill-second');f.style.width=(a.s/max*100)+'%';
+    f.dataset.tip='<b>'+esc(a.n)+'</b><br>'+esc(ses(a))+'<br>Owner: '+esc(owner[a.id])+(a.w?'<br>Watcher: '+esc(a.w):'');t.appendChild(f);
+    var v=document.createElement('div');v.className='val';v.textContent=fmt(a.s);
+    b.appendChild(l);b.appendChild(t);b.appendChild(v);
+  });
+}
+// Moves an area to the other reviewer when its button is pressed (one listener for every button).
+document.addEventListener('click',function(e){
+  var id=e.target.dataset&&e.target.dataset.id;
+  if(id){owner[id]=owner[id]==='Lead'?'Second':'Lead';save();render()}
+});
+// Reset button (lead copy only): puts every area back to the plan's split and hides the copied text.
+if(!RO)document.getElementById('reset').onclick=function(){AREAS.forEach(function(a){owner[a.id]=a.o});save();render();document.getElementById('out').style.display='none'};
+// Copy button (lead copy only): writes the chosen split as text, selects it and copies it to the clipboard.
+if(!RO)document.getElementById('copy').onclick=function(){
+  // Sort areas into the two lists and note which ones moved from the plan's split.
+  var leadList=[],secondList=[],moved=[];
+  AREAS.forEach(function(a){(owner[a.id]==='Lead'?leadList:secondList).push(a.id+' '+a.n);if(owner[a.id]!==a.o)moved.push(a.id+' '+a.n+' -> '+owner[a.id])});
+  var txt='Security review split\n\nLead:\n- '+leadList.join('\n- ')+'\n\nSecond:\n- '+secondList.join('\n- ')+'\n\nChanged from the plan:\n'+(moved.length?'- '+moved.join('\n- '):'- nothing');
+  var o=document.getElementById('out');o.value=txt;o.style.display='block';o.select();
+  try{navigator.clipboard.writeText(txt)}catch(e){}
+  this.textContent='Copied';
+};
+// Chart tooltip: follows the pointer and shows the text held by the element under it.
+var tip=document.getElementById('tip');
+document.addEventListener('mousemove',function(e){
+  var t=e.target.dataset&&e.target.dataset.tip;
+  if(t){tip.innerHTML=t;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-300)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.display='none';
+});
+// Stage 0 table: the eleven foundation steps, all shown as not started here; the status page shows the live state.
+var S0=[['1','Confirm open facts','draft','Not started',''],
+ ['2','Restricted repository','draft','Not started',''],
+ ['3','Settled list','draft','Not started',''],
+ ['4','Import existing findings','draft','Not started',''],
+ ['5','Owner map','draft','Not started',''],
+ ['6','Inventory confirmations','draft','Not started',''],
+ ['7','Read identity','draft','Not started',''],
+ ['8','Tools','draft','Not started',''],
+ ['9','Network management read route','draft','Not started',''],
+ ['10','People steps','draft','Not started',''],
+ ['11','Inputs located','draft','Not started','']];
+document.getElementById('s0').innerHTML='<tr><th>#</th><th>Step</th><th>State</th><th>Note</th></tr>'+S0.map(function(r){
+  var c={ok:'t-ok',wait:'t-wait',draft:'t-draft',second:'t-second'}[r[2]],ic={ok:'✓ ',wait:'○ ',draft:'✎ ',second:'○ '}[r[2]];
+  return '<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td><td><span class="tag '+c+'">'+ic+r[3]+'</span></td><td>'+r[4]+'</td></tr>'}).join('');
+// Full plan section: turn each second-level heading of the plan into a collapsible block and drop the title heading.
+(function(){
+  var p=document.getElementById('plan'),kids=[].slice.call(p.children),cur=null;
+  kids.forEach(function(k){
+    if(k.tagName==='H1'){p.removeChild(k);return}
+    if(k.tagName==='H2'){var d=document.createElement('details'),s=document.createElement('summary');s.textContent=k.textContent;cur=document.createElement('div');d.appendChild(s);d.appendChild(cur);p.replaceChild(d,k)}
+    else if(cur)cur.appendChild(k);
+  });
+})();
+// Start: load any saved choices, then draw the page.
+load();render();
+</script>
+</body>
+</html>

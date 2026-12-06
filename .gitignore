@@ -1,0 +1,19 @@
+# Generated pages: rebuild them with the scripts
+master-status.html
+weekly-review.html
+plan-overview*.html
+
+# Tool output: reports can hold sensitive detail, keep them out of the repository unless you mean to
+tool-output/
+*.log
+
+# This public copy must never receive real findings. Real content under these folders is ignored; each folder's
+# .gitkeep is kept so the layout survives. A private working copy should remove this whole block.
+findings/*
+!findings/.gitkeep
+paths/*
+!paths/.gitkeep
+evidence/*
+!evidence/.gitkeep
+reports/*
+!reports/.gitkeep

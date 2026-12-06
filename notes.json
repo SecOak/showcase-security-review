@@ -1,0 +1,4 @@
+{
+  "_help": "Notes shown on the status page, newest first. One entry per piece of work: found, decided (rulings, with who and when), changed (anything altered in the environment, with the rollback), open. Plain words, no addresses, no secrets. Each note has: date, title, source, found, decided, changed, open (the last four are lists). A title that begins with 'Area <n>' also shows under that area on the review page. Rebuild with scripts/build-status-page.ps1.",
+  "notes": []
+}

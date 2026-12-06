@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Review: Weekly Review</title>
+<style>
+:root{--blue:#1f2937;--bold:#2563eb;--green:#93c5fd;--red:#b91c1c;--taupe:#6b7280;--stone:#9ca3af;
+  --bg:#f9fafb;--line:#e5e7eb;--muted:#6b7280;--ok:#2a7751;--okbg:#e8f3ed;--warnbg:#f4f1e8;--secondbg:#eff6ff;
+  --high:#a8481f;--med:#8a6a00;--low:#3c6a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--blue);font:15px/1.5 -apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+header{background:var(--blue);color:#fff;padding:30px 24px 26px}
+.in,main{max-width:1240px;margin:0 auto}
+header h1{margin:0 0 4px;font-size:30px;font-weight:800}
+header p{margin:0;color:#d1d5db}
+header a{color:#fff}
+main{padding:4px 24px 80px}
+section{margin-top:32px}
+h2{font-size:22px;font-weight:800;margin:0 0 4px}
+p.lead{margin:0 0 14px;color:var(--muted)}
+h3{font-size:14px;font-weight:700;margin:18px 0 8px;color:var(--taupe);text-transform:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+.stat .n{font-size:34px;font-weight:800;line-height:1.1}.stat .n small{font-size:18px;font-weight:600;color:var(--muted)}
+.stat .l{font-size:13px;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.t-lead{background:var(--blue);color:#fff}.t-second{background:var(--secondbg);color:var(--blue);border:1.5px solid var(--bold)}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-wait{background:var(--warnbg);color:#5c5338}.t-draft{background:#eef1f3;color:var(--blue)}
+.t-run{background:var(--secondbg);color:var(--blue)}
+.r{display:inline-block;min-width:150px;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;text-align:center;white-space:nowrap;border:1.5px solid currentColor;background:#fff}
+.r-Critical{color:var(--red)}.r-High{color:var(--high)}.r-Medium{color:var(--med)}.r-Low{color:var(--low)}.r-Informational,.r-Notrated{color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input[type=search],button{font:inherit;font-size:14px;height:36px;border:1px solid #d5dadd;border-radius:6px;padding:0 10px;color:var(--blue);background:#fff}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--bold)}
+input[type=search]{min-width:240px;flex:1}
+select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:1px}
+.count{font-size:13px;color:var(--muted)}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none}
+.jump a:hover{border-color:var(--bold)}.jump a.live{border-color:var(--blue);border-width:1.5px}
+details.area{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;scroll-margin-top:64px}
+details.area>summary{cursor:pointer;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}
+details.area>summary::-webkit-details-marker{display:none}
+details.area>summary::before{content:'▸';font-size:16px;color:var(--bold);width:12px}
+details.area[open]>summary::before{content:'▾'}
+details.area>summary .nm{font-size:18px;font-weight:800;flex:1;min-width:260px}
+details.area>summary .cnt{font-size:13px;color:var(--muted)}
+.abody{padding:0 18px 18px;border-top:1px solid var(--line)}
+.anote{font-size:14px;margin:14px 0 0;padding:10px 14px;background:var(--bg);border-left:4px solid var(--bold);border-radius:4px}
+.nl ul{margin:0;padding-left:20px}.nl li{margin-bottom:5px;font-size:14px}
+details.f{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#fff}
+details.f[open]{border-color:var(--bold);box-shadow:0 2px 10px rgba(31,41,55,.08)}
+details.f>summary{cursor:pointer;padding:9px 12px;display:grid;grid-template-columns:86px 158px 1fr auto;gap:10px;align-items:start;list-style:none}
+details.f>summary::-webkit-details-marker{display:none}
+details.f>summary .id{font-family:Consolas,monospace;font-weight:700;white-space:nowrap}
+details.f>summary .st{font-size:13px;color:var(--muted);white-space:nowrap}
+details.f.done>summary .ti{color:var(--muted)}
+@media(max-width:760px){details.f>summary{grid-template-columns:86px 1fr}}
+.fbody{padding:4px 14px 14px;border-top:1px solid var(--line);font-size:14px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:10px 0 4px;padding:10px 12px;background:var(--bg);border-radius:6px}
+.meta b{color:var(--taupe);font-weight:700;white-space:nowrap}
+.fbody h4{font-size:13px;font-weight:700;color:var(--taupe);margin:16px 0 4px}
+.fbody p{margin:6px 0}.fbody ul,.fbody ol{margin:6px 0;padding-left:22px}.fbody li{margin-bottom:4px}
+.fbody code{font-family:Consolas,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;word-break:break-word}
+.fbody table{border-collapse:collapse;font-size:13px;margin:8px 0;display:block;overflow-x:auto;max-width:100%}
+.fbody th,.fbody td{text-align:left;padding:5px 9px;border:1px solid var(--line);vertical-align:top}
+.fbody th{background:var(--bg);color:var(--taupe);font-size:12px}
+details.sub{margin-top:14px}
+details.sub>summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--taupe);padding:6px 0}
+.none{font-size:14px;color:var(--muted);margin:8px 0}
+.hide{display:none!important}
+@media print{.bar,.jump{display:none}body{background:#fff}details.area,details.f{break-inside:avoid-page}header{background:#fff;color:#000;padding:0 24px}header p{color:#333}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Weekly Review</h1>
+  <p>One page for the review: every area and its findings · built <span id="built"></span> · <span id="meet"></span> · Restricted: review team only · <a href="master-status.html">Status page</a></p>
+</div></header>
+<main>
+
+<section><div class="grid g4" id="tiles"></div></section>
+
+<section>
+  <h2>On the table</h2><p class="lead">Areas whose sessions have run and that are not yet closed. Select one to go straight to it.</p>
+  <div class="jump" id="jump"></div>
+</section>
+
+<section>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search every finding: identifier, title, asset, or any word in its text" aria-label="Search">
+    <select id="fs" aria-label="Status"></select><select id="fr" aria-label="Rating"></select>
+    <button id="xo" type="button">Open all findings shown</button><button id="xc" type="button">Close all</button>
+    <span class="count" id="fc"></span>
+  </div>
+</section>
+
+<section>
+  <h2>For this review</h2><p class="lead" id="lead1"></p>
+  <div id="live"></div>
+</section>
+
+<section>
+  <h2>Not started yet</h2><p class="lead">In running order. The findings listed here were carried in from earlier reviews, if any, and have not been re-tested; each area re-reads them when it runs.</p>
+  <div id="rest"></div>
+</section>
+</main>
+
+<script>
+/**
+ * Weekly review page script: draws every area with its findings in full, the tiles, the jump list and the filters,
+ * from the data embedded when the page was built. Runs in the browser with no network access.
+ */
+// The embedded data: areas, findings, notes and area summary page links.
+var D=/*DATA*/null;
+var RO=['Critical','High','Medium','Low','Informational','Not rated'];
+var SC={'Not started':'t-draft','In progress':'t-run','Running':'t-run','Awaiting review':'t-wait','Reviewed':'t-ok','Closed':'t-ok'};
+/** Shorthand for finding an element by its identifier. */
+function $(i){return document.getElementById(i)}
+/** Escapes text for safe insertion into markup; empty values become an empty string. */
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/** Returns the coloured tag for an owner (Lead or Second). */
+function who(o){return '<span class="tag '+(o==='Second'?'t-second':'t-lead')+'">'+esc(o)+'</span>'}
+/** Reads the running number from a finding identifier, or 0 when it has none. */
+function num(f){var m=/^F-\d\d-(\d+)/.exec(String(f.id));return m?+m[1]:0}
+/** True for findings found by this review (numbers below 400) rather than imported. */
+function mine(f){return num(f)<400}
+/** Names where a finding came from, from the hundreds digit of its number. */
+function src(f){var h=Math.floor(num(f)/100);return h<4?'This review':h===4?'Earlier audit':h===5||h===8?'Application reviews':h===6?'Identity assessment':h===7?'Reviewer notes':''}
+/** Capitalises the first letter of a text. */
+function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+/** Sort order: most severe rating first, then by identifier. */
+function byRating(x,y){return RO.indexOf(x.rating)-RO.indexOf(y.rating)||String(x.id).localeCompare(y.id)}
+var F=D.findings,A=D.areas;
+$('built').textContent=D.built;$('meet').textContent=D.meeting?'Next review: '+D.meeting:'No review scheduled';
+
+/* which findings belong to which row: area 2 has two halves, split by number (200 to 399 is the servers half) */
+/** Returns the findings that belong to one areas row; area 2 is split into two halves by number range. */
+function rowFindings(a){
+  return F.filter(function(f){
+    if(f.area!==a.area)return false;
+    if(a.id==='2a')return !(num(f)>=200&&num(f)<400);
+    if(a.id==='2b')return num(f)>=200&&num(f)<400;
+    return true});
+}
+/** True for an area that has started and is not yet closed. */
+function isLive(a){return a.state!=='Not started'&&a.state!=='Closed'}
+
+/** Builds the collapsible block for one finding: summary line, details table and full text. */
+function finding(f){
+  var done=f.status!=='open';
+  var prov=/provisional/i.test(f.ratingText||'');
+  var meta='<div class="meta">'+
+    '<b>Rating</b><span>'+esc(f.ratingText||'Not set')+'</span>'+
+    '<b>Status</b><span>'+esc(cap(f.status))+(f.statusEvidence?' · '+esc(f.statusEvidence):'')+'</span>'+
+    '<b>Owner</b><span>'+esc(f.owner)+(f.side?' · fix side: '+esc(f.side):'')+'</span>'+
+    '<b>Found</b><span>'+esc(f.found)+' · '+esc(src(f))+'</span>'+
+    (f.assets?'<b>Affects</b><span>'+esc(f.assets)+'</span>':'')+
+    '<b>Fix sign-off</b><span>'+(f.signoff?esc(f.signoff):'Not set')+'</span></div>';
+  return '<details class="f'+(done?' done':'')+'" id="'+esc(f.id)+'" data-status="'+esc(f.status)+'" data-rating="'+esc(f.rating)+'">'+
+    '<summary><span class="id">'+esc(f.id)+'</span><span class="r r-'+esc(f.rating.replace(' ',''))+'">'+esc(f.rating)+(prov&&f.rating!=='Not rated'?' ·&nbsp;provisional':'')+'</span>'+
+    '<span class="ti">'+esc(f.title)+'</span><span class="st">'+(f.status==='fixed'?'<span class="tag t-ok">✓ Fixed</span>':f.status==='open'?'Open':'<span class="tag t-draft">'+esc(cap(f.status))+'</span>')+'</span></summary>'+
+    '<div class="fbody">'+meta+f.body+'</div></details>';
+}
+/** Builds the blocks for a list of findings, most severe first, or a "None" line. */
+function list(l){return l.length?l.slice().sort(byRating).map(finding).join(''):'<p class="none">None.</p>'}
+/** Builds one titled bullet list for a note; empty lists produce nothing. */
+function nl(h,l){return l&&l.length?'<div class="nl"><h3>'+h+'</h3><ul>'+l.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':''}
+
+/** Builds the collapsible block for one area: where it stands, notes, its findings and carried-in findings. */
+function area(a,open){
+  var fa=rowFindings(a),own=fa.filter(mine),imp=fa.filter(function(f){return !mine(f)});
+  var op=fa.filter(function(f){return f.status==='open'}).length;
+  var toSet=own.filter(function(f){return f.status==='open'&&/provisional/i.test(f.ratingText||'')}).length;
+  var notes=(D.notes||[]).filter(function(n){var m=/^Area (\d+)/.exec(n.title||'');return m&&+m[1]===a.area&&a.id!=='2b'});
+  var sum=D.summaries&&(D.summaries[a.id]||D.summaries[String(a.area)]);
+  var cnt=own.length+' found by this review · '+imp.length+' carried in · '+op+' open'+(toSet?' · '+toSet+' ratings to set':'');
+  var h='<details class="area" id="area-'+esc(a.id)+'"'+(open?' open':'')+'><summary><span class="nm">'+esc(a.id)+' · '+esc(a.name)+'</span>'+who(a.owner)+
+    '<span class="tag '+(SC[a.state]||'t-draft')+'">'+esc(a.state)+'</span><span class="cnt">'+cnt+'</span></summary><div class="abody">';
+  if(a.note)h+='<p class="anote"><b>Where it stands.</b> '+esc(a.note)+(a.started?' Started '+esc(a.started)+'.':'')+(a.watcher?' Watcher: '+esc(a.watcher)+'.':'')+'</p>';
+  if(sum&&a.id!=='2b')h+='<p style="font-size:14px;margin:10px 0 0">Area summary page: <a href="'+esc(sum)+'">'+esc(sum)+'</a></p>';
+  if(notes.length)h+='<details class="sub"><summary>What was decided, changed and left open ('+notes.length+(notes.length===1?' note':' notes')+')</summary>'+notes.map(function(n){
+      return '<div class="card" style="margin-top:8px"><b>'+esc(n.date)+' · '+esc(n.title)+'</b><div class="grid g2">'+nl('Decided',n.decided)+nl('Changed in the environment',n.changed)+nl('Still open',n.open)+'</div></div>'}).join('')+'</details>';
+  if(isLive(a)||own.length){h+='<h3>Found by this review ('+own.length+')</h3>'+list(own)}
+  if(imp.length){
+    var label='Carried in from earlier reviews ('+imp.length+')'+(a.id==='2a'?', both halves of area 2':'');
+    h+=isLive(a)?'<details class="sub"><summary>'+label+'</summary>'+list(imp)+'</details>':'<h3>'+label+'</h3>'+list(imp);
+  } else if(!own.length&&!isLive(a)) h+='<p class="none">No findings on file for this area yet.</p>';
+  return h+'</div></details>';
+}
+
+var live=A.filter(isLive),rest=A.filter(function(a){return !isLive(a)});
+$('live').innerHTML=live.map(function(a){return area(a,true)}).join('')||'<div class="card">No area is waiting for review.</div>';
+$('rest').innerHTML=rest.map(function(a){return area(a,false)}).join('');
+$('jump').innerHTML=A.map(function(a){return '<a href="#area-'+esc(a.id)+'"'+(isLive(a)?' class="live"':'')+'>'+esc(a.id)+' · '+esc(a.name)+(isLive(a)?' · '+esc(a.state):'')+'</a>'}).join('');
+
+/* tiles and lead */
+var liveF=[];live.forEach(function(a){liveF=liveF.concat(rowFindings(a).filter(mine))});
+var liveOpen=liveF.filter(function(f){return f.status==='open'});
+var toSet=liveOpen.filter(function(f){return /provisional/i.test(f.ratingText||'')}).length;
+var hi=liveOpen.filter(function(f){return f.rating==='Critical'||f.rating==='High'}).length;
+/** Builds one summary tile with a number, an optional total and a label. */
+function tile(n,of,l){return '<div class="card stat"><div class="n">'+n+(of!==''?' <small>of '+of+'</small>':'')+'</div><div class="l">'+l+'</div></div>'}
+$('tiles').innerHTML=tile(live.length,A.length,'areas on the table')+tile(liveF.length,'','findings filed by this review in those areas')+
+  tile(liveOpen.length,'',' of them open'+(hi?' · '+hi+' suggested Critical or High':''))+tile(toSet,'','ratings still provisional, to set at the review');
+$('lead1').textContent='Each line is a finding; select it to read what was found, the evidence, the recommendation, the rollback and how the fix is verified. Ratings marked "provisional" are suggestions until a reviewer sets them. Fixes go ahead once both have signed off.';
+
+/* filter */
+/** Fills a drop-down with a first empty choice followed by the given value and label pairs. */
+function opts(el,first,list){el.innerHTML='<option value="">'+first+'</option>'+list.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('')}
+opts($('fs'),'All statuses',[['open','Open'],['fixed','Fixed'],['settled','Settled'],['accepted','Accepted']]);
+opts($('fr'),'All ratings',RO.map(function(r){return [r,r]}));
+var rows=[].slice.call(document.querySelectorAll('details.f')),text=null;
+/** Applies the search text and the status and rating filters, hiding findings and areas that do not match. */
+function apply(){
+  var q=$('q').value.toLowerCase().trim(),s=$('fs').value,r=$('fr').value,shown=0;
+  if(q&&!text)text=rows.map(function(e){return e.textContent.toLowerCase()});
+  rows.forEach(function(e,i){var ok=(!s||e.dataset.status===s)&&(!r||e.dataset.rating===r)&&(!q||text[i].indexOf(q)>=0);e.classList.toggle('hide',!ok);if(ok)shown++});
+  var filtered=q||s||r;
+  [].forEach.call(document.querySelectorAll('details.area'),function(a){
+    var any=a.querySelector('details.f:not(.hide)');
+    a.classList.toggle('hide',!!filtered&&!any);
+    if(filtered&&any){a.open=true;[].forEach.call(a.querySelectorAll('details.sub'),function(d){if(d.querySelector('details.f:not(.hide)'))d.open=true})}
+  });
+  $('fc').textContent=shown+' of '+rows.length+' findings shown';
+}
+$('q').oninput=apply;$('fs').onchange=apply;$('fr').onchange=apply;apply();
+$('xo').onclick=function(){rows.forEach(function(e){if(!e.classList.contains('hide')&&e.closest('details.area').open&&(!e.closest('details.sub')||e.closest('details.sub').open))e.open=true})};
+$('xc').onclick=function(){rows.forEach(function(e){e.open=false})};
+/* a link to #F-07-001 opens that finding and whatever holds it */
+/** Opens the finding named in the address bar, and every block that holds it, then scrolls to it. A malformed address is ignored. */
+function reveal(){var id;try{id=decodeURIComponent(location.hash.slice(1))}catch(e){return}if(!id)return;var e=document.getElementById(id);if(!e)return;
+  for(var p=e;p;p=p.parentElement){if(p.tagName==='DETAILS')p.open=true}e.scrollIntoView()}
+window.addEventListener('hashchange',reveal);reveal();
+</script>
+</body>
+</html>

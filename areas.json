@@ -1,0 +1,22 @@
+{
+  "_help": "One row per area or half-area, in running order. state is one of: Not started, Running, Awaiting review, Reviewed, Closed. started and reviewed are dates (yyyy-mm-dd) or empty. owner is Lead or Second. stage is 1 for an area not assessed as a whole before (full check list) and 2 for an area assessed before (changes and misses since); every row ships as 1, so set it from your own earlier assessments. watcher is optional: a person who follows the area and joins its review but writes none of its findings. authorized (top level) is free text for what the review is authorized to cover, for example the written approval and its date; the status page shows it, and shows Not recorded while it is empty. next_meeting (top level) is the date and time of the next weekly review, free text; the pages show it, and say no review is scheduled while it is empty. Rebuild the pages with scripts\\build-status-page.ps1 and scripts\\build-review-page.ps1 after any change.",
+  "authorized": "",
+  "next_meeting": "",
+  "areas": [
+    { "id": "3",  "area": 3,  "name": "Detection, logging and alerting", "stage": 1, "owner": "Lead",   "sessions": 3,   "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "1",  "area": 1,  "name": "Network and internet exposure", "stage": 1, "owner": "Second", "sessions": 3,   "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "2a", "area": 2,  "name": "Active Directory: directory half", "stage": 1, "owner": "Lead",   "sessions": 2,   "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "2b", "area": 2,  "name": "On-premises servers half", "stage": 1, "owner": "Second", "sessions": 2,   "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "4",  "area": 4,  "name": "Backup, recovery and incident readiness", "stage": 1, "owner": "Lead",   "watcher": "Second", "sessions": 2,   "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "5",  "area": 5,  "name": "Vendors and supply chain", "stage": 1, "owner": "Second", "sessions": 2,   "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "8",  "area": 8,  "name": "People", "stage": 1, "owner": "Second", "sessions": 1,   "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "14", "area": 14, "name": "Physical and site walk-through", "stage": 1, "owner": "Second", "sessions": 0, "state": "Not started", "started": "", "reviewed": "", "note": "On site, around existing visits" },
+    { "id": "11", "area": 11, "name": "Azure platform", "stage": 1, "owner": "Lead",   "sessions": 1.5, "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "10", "area": 10, "name": "Identity and privileged access", "stage": 1, "owner": "Lead",   "sessions": 2.5, "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "6",  "area": 6,  "name": "Email and collaboration", "stage": 1, "owner": "Second", "sessions": 3.5, "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "7",  "area": 7,  "name": "Data and databases", "stage": 1, "owner": "Lead",   "sessions": 4.5, "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "12", "area": 12, "name": "Endpoints", "stage": 1, "owner": "Lead",   "sessions": 2.5, "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "9",  "area": 9,  "name": "Applications and the build and deploy chain", "stage": 1, "owner": "Lead",   "sessions": 8,   "state": "Not started", "started": "", "reviewed": "", "note": "" },
+    { "id": "13", "area": 13, "name": "Artificial intelligence tooling", "stage": 1, "owner": "Second", "sessions": 2.5, "state": "Not started", "started": "", "reviewed": "", "note": "" }
+  ]
+}
